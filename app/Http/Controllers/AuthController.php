@@ -226,8 +226,8 @@ class AuthController extends Controller
         }
         if ($req->city !==null && $req->state!==null){
             $verifyLoc=Helper::verifyLoc($req->area,$req->city,$req->state);
-            if ($verifyLoc===false){
-                return response()->json(['message'=>'بدلیل قطعی اینترنت ثبت نام میزبان انجام نشد'],422);
+            if ($verifyLoc!==1){
+                return response()->json(['message'=>'محله ای با این اسم در این شهر وجود ندارد'],422);
             }else{
                 $host->address=$req->address;
                 $host->city=$req->city;
