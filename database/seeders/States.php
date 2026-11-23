@@ -18,7 +18,7 @@ class States extends Seeder
         $data = json_decode($json, true);
         foreach ($data as $datum) {
             $state=new State();
-            $state->name='استان'.' '.$datum['province'];
+            $state->name=$datum['province'];
             $state->save();
             foreach ($datum['cities'] as $city) {
                 $cityRecord=new City();

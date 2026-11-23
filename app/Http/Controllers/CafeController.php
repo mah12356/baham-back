@@ -50,18 +50,26 @@ class CafeController extends Controller
     function editTicketDateTime(Request $request){
         $user=auth('host')->user();
         $ticket=Ticket::where(['id'=>$request->id,'host_id'=>$user->id])->with('reservation.users')->first();
-        $ticket->date=trim($request->date);
-        $ticket->time=trim($request->time);
+        if ($request->date!==null){
+            $ticket->date=explode('T',trim($request->date))[0];
+        }
+        if ($request->time!==null){
+            $ticket->time=trim($request->time);
+        }
         (new SmsforChangingTicketDateTime($ticket))->handle();
         $ticket->save();
+        Helper::score(2,$user->id);
         return response()->json([]);
     }
     function deleteTicket(Request $request){
+        $host=auth('host')->user();
         $ticket=Ticket::find($request->id)->with('reservation.users')->first();
         foreach ($ticket->reservation as $value) {
             Sms::deleteTicket($value->user->phone,$ticket);
             $value->delete();
         }
+        //به دلیل لغو بلیت 3 امتیاز ازش کم میشه
+        Helper::score(3,$host->id);
         $ticket->delete();
     }
     function hostPage(Request $request){

@@ -55,11 +55,14 @@ Route::post('/change-password-step-one',[AuthController::class,'changePasswordSt
 Route::post('/change-password-step-two',[AuthController::class,'changePasswordStepTwo']);
 Route::patch('/change-password-step-three',[AuthController::class,'changePasswordStepThree']);
 Route::post('/u',function(Request $request){
-    $photo=$request->file('file');
-    $filename=$photo->getClientOriginalName();
-    Storage::disk('s3')->putFileAs(
-        'host',
-        $photo,
-        $filename
-    );
+//    $photo=$request->file('file');
+//    $filename=$photo->getClientOriginalName();
+//    Storage::disk('s3')->putFileAs(
+//        'host',
+//        $photo,
+//        $filename
+//    );
+
+    Storage::disk('s3')->delete('host/SabteNam02.11.15.pdf');
+
 });

@@ -8,6 +8,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 
-Route::post('/', function (Request $request) {
-
+Route::get('/', function () {
+//    DB::table('states')
+//        ->where('name', 'like', 'استان %')
+//        ->update([
+//            'name' => DB::raw("TRIM(SUBSTRING(name, 7))"),
+//        ]);
 });

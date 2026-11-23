@@ -2,6 +2,7 @@
 
 namespace App\Helper;
 
+use App\Models\Like;
 use App\Models\Ticket;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -72,28 +73,47 @@ class Helper{
     }
     static function verifyLoc($area,$city,$state){
         try{
-            $res=Http::get('https://api.geoapify.com/v1/geocode/search?text='.$area.','.$city.', Iran&&lang=fa&format=json&apiKey=075b4f1093c847c5b6aa416496b225fd');
-            if (count($res['results'])===0){
-                $i=0;
-            }
-            else {
-                $result = $res['results'];
-                foreach ($result as $item) {
-                    if ($item['state'] === $state && ($item['city'] === $city || $item['city'] === 'شهر '.$city)) {
-                        if (isset($item['neighbourhood']) && $item['neighbourhood']===$area){
-                            $i=1;
-                            break;
-                        }else{
-                            $i=0;
-                        }
-                    }else{
-                        $i=0;
+            $res=Http::withHeaders([
+                'Content-Type' => 'application/json',
+                'x-api-key' => env('API_KEY')
+            ])->post('https://map.ir/search/v2',['text'=>$area]);
+            if (isset($res->json()['status'])){
+                return false;
+            }else{
+                foreach ($res->json()['value'] as $key) {
+                    if (str_contains($key['city'],$city) && str_contains($key['province'],$state) && str_contains($key['neighborhood'],$area)){
+                        return true;
                     }
                 }
             }
-            return $i;
         }catch (\Exception $e){
             return false;
+        }
+    }
+    static function deleteLikes($id){
+        $likes=Like::where('host_id',$id)->get();
+        foreach ($likes as $like){
+            $like->delete();
+        }
+    }
+    static function changeticket($tickets,$req){
+        foreach ($tickets as $ticket){
+            $ticket->area=$req->area;
+            $ticket->city=$req->city;
+            $ticket->state=$req->state;
+            $ticket->save();
+        }
+    }
+    static function score($count,$id){
+        $i=0;
+        $likes=Like::where('host_id',$id)->get();
+        foreach ($likes as $like){
+            if ($i===$count){
+                break;
+            }else{
+                $like->delete();
+            }
+            $i++;
         }
     }
 }

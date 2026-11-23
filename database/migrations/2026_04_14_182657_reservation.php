@@ -15,7 +15,6 @@ return new class extends Migration
             $table->id();
             $table->integer('user_id');
             $table->integer('ticket_id');
-            $table->boolean('deleted')->nullable();
         });
     }
 

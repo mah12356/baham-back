@@ -14,8 +14,8 @@ return new class extends Migration
         Schema::create('h_wallets', function (Blueprint $table) {
             $table->id();
             $table->integer('host_id');
-            $table->decimal('irt',23)->default(0);
-            $table->decimal('Birt',23)->default(0);
+            $table->decimal('irt',23,0)->default(0);
+            $table->decimal('Birt',23,0)->default(0);
         });
     }
 

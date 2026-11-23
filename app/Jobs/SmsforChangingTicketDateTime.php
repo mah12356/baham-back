@@ -5,6 +5,7 @@ namespace App\Jobs;
 use App\Helper\Sms;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Facades\Log;
 
 class SmsforChangingTicketDateTime implements ShouldQueue
 {
@@ -20,8 +21,8 @@ class SmsforChangingTicketDateTime implements ShouldQueue
      * Execute the job.
      */
     public function handle(): void{
-        foreach ($this->ticket->reservation->users as $user) {
-            Sms::changeTime($user->phone,$this->ticket);
+        foreach ($this->ticket->reservation as $user) {
+            Sms::changeTime($user->users->phone,$this->ticket);
             sleep(0.5);
         }
     }

@@ -22,7 +22,7 @@ return new class extends Migration
             $table->string('city',300);
             $table->string('state',300);
             $table->string('area',300);
-            $table->decimal('cost',23)->default(0);
+            $table->decimal('cost',23,0)->default(0);
         });
     }
 

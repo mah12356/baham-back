@@ -10,6 +10,7 @@ use App\Models\City;
 use App\Models\Host;
 use App\Models\Like;
 use App\Models\State;
+use App\Models\Ticket;
 use App\Models\U_wallets;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -55,7 +56,7 @@ class AuthController extends Controller
         ]
         );
         $i=Helper::verifyLoc($request->area,$request->city,$request->state);
-        if($i!==1){
+        if($i!==true){
             return response()->json(['message'=>'یا خطای اتصال یا این شهر محله ای با این اسم ندارد'],403);
         }
         $phone=Helper::phone($request->phone,$request->national_code);
@@ -106,7 +107,7 @@ class AuthController extends Controller
         }else{
             $auth=Helper::phone($request->phone,$request->national_code);
             if ($auth!==true){
-                return response()->json(['message'=>'خطای اتصال با کدملی و شماره موبایل هموخوانی ندارند'],422);
+                return response()->json(['message'=>'خطای اتصال یا کدملی و شماره موبایل هموخوانی ندارند'],422);
             }else{
                 // ساخت کاربر به همراه کیف پول
                 $data=$request->except('password');
@@ -210,7 +211,6 @@ class AuthController extends Controller
             $usertype=auth('api')->user()??auth('host')->user();
             $shaba=Helper::shaba($req->shaba,$usertype->national_code);
             if ($shaba!==true){
-                return response()->json($shaba,422);
                 return response()->json(['message'=>'این شماره شبا متعلق کدملی شما نیست'],422);
             }else{
                 $usertype->shaba=trim($req->shaba);
@@ -226,26 +226,31 @@ class AuthController extends Controller
         }
         if ($req->city !==null && $req->state!==null){
             $verifyLoc=Helper::verifyLoc($req->area,$req->city,$req->state);
-            if ($verifyLoc!==1){
-                return response()->json(['message'=>'محله ای با این اسم در این شهر وجود ندارد'],422);
+            if ($verifyLoc!==true){
+                return response()->json(['message'=>'یا خطای اتصال یا محله ای با این اسم در این شهر وجود ندارد'],422);
             }else{
-                $host->address=$req->address;
                 $host->city=$req->city;
                 $host->state=$req->state;
-                $likes=Like::where('host_id',$host->id)->get();
-                foreach ($likes as $like){
-                    $like->delete();
-                }
+                $host->area=$req->area;
+                $tickets=Ticket::where('host_id',$host->id)->get();
+                Helper::changeticket($tickets,$req);
+                Helper::deleteLikes($host->id);
                 /// اگر میزبان بخواد آدرس میزبانیش رو عوض کنه امتیاز هاش رو از دست میده
                 $host->likes=0;
             }
         }
+        if ($req->address!==null){
+            $host->address=$req->address;
+            Helper::deleteLikes($host->id);
+            /// اگر میزبان بخواد آدرس میزبانیش رو عوض کنه امتیاز هاش رو از دست میده
+            $host->likes=0;
+        }
         if ($req->hasFile('file')){
             $time=time();
-            $photo=$this->request->file('file');
+            $photo=$req->file('file');
             $filename=$time.$photo->getClientOriginalName();
             Sms::checkSizeOfStorage();
-            Storage::disk('s3')->delete('/host'.$filename);
+            Storage::disk('s3')->delete('host/'.$host->photo);
             Storage::disk('s3')->putFileAs('host', $photo,$filename);
             $host->photo=$filename;
         }

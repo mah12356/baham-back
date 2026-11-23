@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->integer('user_id');
             $table->decimal('irt',23)->default(0);
-            $table->decimal('Birt')->default(0);
+            $table->decimal('Birt',23,0)->default(0);
         });
     }
 

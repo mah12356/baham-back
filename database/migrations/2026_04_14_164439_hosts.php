@@ -23,7 +23,7 @@ return new class extends Migration
             $table->string('area',300);
             $table->string('photo',300);
             $table->string('shaba',300)->nullable();
-            $table->decimal('likes',23)->default(0);
+            $table->decimal('likes',23,0)->default(0);
         });
     }
 
