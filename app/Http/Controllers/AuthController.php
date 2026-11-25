@@ -221,10 +221,12 @@ class AuthController extends Controller
     }
     function editHost(Request $req){
         $host=auth('host')->user();
+        $i=0;
         if($req->name!==null){
             $host->name=$req->name;
         }
         if ($req->city !==null && $req->state!==null){
+            $i++;
             $verifyLoc=Helper::verifyLoc($req->area,$req->city,$req->state);
             if ($verifyLoc!==true){
                 return response()->json(['message'=>'یا خطای اتصال یا محله ای با این اسم در این شهر وجود ندارد'],422);
@@ -240,10 +242,17 @@ class AuthController extends Controller
             }
         }
         if ($req->address!==null){
+            $i++;
             $host->address=$req->address;
             Helper::deleteLikes($host->id);
             /// اگر میزبان بخواد آدرس میزبانیش رو عوض کنه امتیاز هاش رو از دست میده
             $host->likes=0;
+        }
+        if ($i>0){
+            $findTickets=Ticket::where('host_id',$host->id)->first();
+            if ($findTickets!==null){
+                return response()->json(['message'=>'شما بلیت فعال دارید نمیتوانید آدرس ، استان یا شهر را عوض کنید'],422);
+            }
         }
         if ($req->hasFile('file')){
             $time=time();
