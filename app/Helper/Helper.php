@@ -116,4 +116,10 @@ class Helper{
             $i++;
         }
     }
+    static function file($req){
+        $time=time();
+        $photo=$req->file('file');
+        $filename=$time.$photo->getClientOriginalName();
+        return [$photo,$filename];
+    }
 }

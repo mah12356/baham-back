@@ -255,13 +255,11 @@ class AuthController extends Controller
             }
         }
         if ($req->hasFile('file')){
-            $time=time();
-            $photo=$req->file('file');
-            $filename=$time.$photo->getClientOriginalName();
+            $file=Helper::file($req);
             Sms::checkSizeOfStorage();
             Storage::disk('s3')->delete('host/'.$host->photo);
-            Storage::disk('s3')->putFileAs('host', $photo,$filename);
-            $host->photo=$filename;
+            Storage::disk('s3')->putFileAs('host', $file[0],$file[1]);
+            $host->photo=$file[1];
         }
         $host->save();
         return response()->json(['message'=>'تغییرات انجام شد']);
