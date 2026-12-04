@@ -35,4 +35,30 @@ class HomeController extends Controller{
         $games=Game::all()->count();
         return response()->json(['user'=>$user,'host'=>$host,'tickets'=>$tickets,'games'=>$games]);
     }
+
+    function contactUs(Request $request){
+        $message=new Message();
+        $message->email=$request->email;
+        $message->message=$request->message;
+        if ($request->file!==null){
+            $file=$request->file('file');
+            $filename=time().$file->getClientOriginalName();
+            $file->move(public_path('/message'),$filename);
+            $message->file=$filename;
+        }
+        $message->save();
+    }
+
+    function home(){
+        $message=Message::all();
+        return view('welcome',['message'=>$message]);
+    }
+
+    function deleteMessage(Request $request){
+        $message=Message::find($request->id);
+        unlink(public_path('/message/'.$message->file));
+        // email to
+        $message->delete();
+        return redirect()->back();
+    }
 }

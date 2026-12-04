@@ -54,6 +54,7 @@ Route::get('/about-us',[HomeController::class,'aboutUs']);
 Route::post('/change-password-step-one',[AuthController::class,'changePasswordStepOne']);
 Route::post('/change-password-step-two',[AuthController::class,'changePasswordStepTwo']);
 Route::patch('/change-password-step-three',[AuthController::class,'changePasswordStepThree']);
+Route::post('/contact-us',[HomeController::class,'contactUs']);
 Route::post('/u',function(Request $request){
 //    $photo=$request->file('file');
 //    $filename=$photo->getClientOriginalName();
@@ -62,7 +63,4 @@ Route::post('/u',function(Request $request){
 //        $photo,
 //        $filename
 //    );
-
-    Storage::disk('s3')->delete('host/SabteNam02.11.15.pdf');
-
 });

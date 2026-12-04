@@ -14,7 +14,7 @@ return new class extends Migration
             $table->id();
             $table->string('email',300);
             $table->text('message');
-            $table->text('answer')->nullable();
+            $table->string('phone',300);
             $table->string('file',300)->nullable();
         });
     }
