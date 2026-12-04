@@ -127,7 +127,7 @@ class AuthController extends Controller
     function loginUser(Request $request){
         $token=auth('api')->attempt($request->only('national_code','password'));
         if (!$token){
-            return response()->json(['message'=>'شماره موبایل با گذرواژه همخوانی ندارند'],422);
+            return response()->json(['message'=>'کدملی با گذرواژه همخوانی ندارند'],422);
         }else{
             return $this->respondWithToken($token,'api');
         }

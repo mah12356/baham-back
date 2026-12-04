@@ -18,7 +18,6 @@ if (auth('api')->user()===null) {
     $middleware=['auth:api'];
 }
 Route::middleware(['auth:api'])->group(function (){
-    Route::get('/get-game-data', [HomeController::class, 'getGameData']);
     Route::post('/host-page',[CafeController::class,'hostPage']);
     Route::post('/reserve',[UserController::class,'reserve']);
     Route::get('/user-profile',[UserController::class,'userProfile']);
@@ -43,6 +42,7 @@ Route::post('/login-host',[AuthController::class,'loginHost']);
 Route::post('/register-user',[AuthController::class,'registerUser']);
 Route::post('/login-user',[AuthController::class,'loginUser']);
 Route::middleware($middleware)->group(function (){
+    Route::get('/get-game-data', [HomeController::class, 'getGameData']);
     Route::get('/user',[AuthController::class,'user']);
     Route::post('/logout',[AuthController::class,'logout']);
     Route::post('/shaba',[AuthController::class,'shaba']);

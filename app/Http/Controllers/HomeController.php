@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Session;
 class HomeController extends Controller{
 
     function getGameData(){
+
         if (isset($_GET['username'])){
             $host=Host::query();
             unset($_GET['game']);
