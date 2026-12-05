@@ -158,7 +158,7 @@ class AuthController extends Controller
             'value' => $validation
         ], [
             'value.required' => 'شماره تماس رو یادت رفت',
-            'value.exists' => 'شماره موبایل پیدا نشد'
+            'value.exists' => 'کدملی پیدا نشد'
         ]);
         if($validator->fails()){
             return response()->json($validator->errors(),422);
@@ -166,6 +166,7 @@ class AuthController extends Controller
             Cache::put('type',$req->type);
             Cache::put('national_code',$req->value);
             Cache::put('code',rand(1000,9999));
+            Log::debug(Cache::get('code'));
             return response()->json([]);
         }
     }
