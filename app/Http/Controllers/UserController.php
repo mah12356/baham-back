@@ -16,7 +16,6 @@ class UserController extends Controller{
     function reserve(Request $req){
         $user=auth('api')->user();
         $ticket=Ticket::find($req->ticket_id);
-        Log::info(intval($ticket->cost));
         $wallet=U_wallets::where('user_id',$user->id)->first();
         $tickets=Ticket::where('host_id',$ticket->host_id)->count();
         if ($ticket->players===$tickets){
