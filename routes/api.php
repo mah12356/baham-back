@@ -21,7 +21,6 @@ Route::middleware(['auth:api'])->group(function (){
     Route::post('/host-page',[CafeController::class,'hostPage']);
     Route::post('/reserve',[UserController::class,'reserve']);
     Route::get('/user-profile',[UserController::class,'userProfile']);
-    Route::post('/like-cafe',[UserController::class,'likeCafe']);
     Route::post('/comments',[UserController::class,'comments']);
     Route::post('/add-comment',[UserController::class,'addComment']);
     Route::post('/update-user',[UserController::class,'updateUser']);
@@ -45,6 +44,7 @@ Route::middleware($middleware)->group(function (){
     Route::get('/get-game-data', [HomeController::class, 'getGameData']);
     Route::get('/user',[AuthController::class,'user']);
     Route::post('/logout',[AuthController::class,'logout']);
+    Route::post('/like-cafe',[UserController::class,'likeCafe']);
     Route::post('/shaba',[AuthController::class,'shaba']);
     Route::post('/save-amount',[CommonController::class,'saveAmount']);
     Route::get('/update-wallet',[CommonController::class,'updateWallet']);

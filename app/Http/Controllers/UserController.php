@@ -40,7 +40,7 @@ class UserController extends Controller{
         return response()->json(['user'=>$user,'reservation'=>$reservation]);
     }
     function likeCafe(Request $request){
-        $user=auth('api')->user();
+        $user=auth('api')->user()??auth('host')->user();
         $like=Like::where(['host_id'=>$request->id,'user_id'=>$user->id])->first();
         if ($like===null){
             $like=new Like();
@@ -65,7 +65,6 @@ class UserController extends Controller{
         $comment->host_id=$host->id;
         $comment->message=trim($request->message);
         $comment->save();
-        return response()->json($comment);
     }
     function updateUser(Request $request){
         Log::debug($request);
