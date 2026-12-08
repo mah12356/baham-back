@@ -264,6 +264,5 @@ class AuthController extends Controller
         }
         $host->save();
         return response()->json(['message'=>'تغییرات انجام شد']);
-
     }
 }

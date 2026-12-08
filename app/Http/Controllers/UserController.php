@@ -17,19 +17,22 @@ class UserController extends Controller{
         $user=auth('api')->user();
         $ticket=Ticket::find($req->ticket_id);
         $wallet=U_wallets::where('user_id',$user->id)->first();
-        $tickets=Ticket::where('host_id',$ticket->host_id)->count();
-        if ($ticket->players===$tickets){
+        $reservations=Reservation::where('host_id',$ticket->host_id)->count();
+        if ($ticket->players===$reservations){
             return response()->json(['message'=>'گنجایش تمام بلیت پر شده'],403);
         }elseif ($user->shaba===null && intval($ticket->cost)>0){
-            return response()->json(['message'=>'برای رزرو بلیت باید شماره شبا داشته باشید'],403);
+            return response()->json(['message'=>'برای رزرو این بلیت باید شماره شبا داشته باشید'],403);
         }elseif ($wallet->irt< intval($ticket->cost)){
             return response()->json(['message'=>'کیف پول شما موجودی از ارزش بلیت کمتر است'],403);
         }
         else{
-            $reservation=new Reservation();
-            $reservation->user_id=$user->id;
-            $reservation->ticket_id=trim($req->ticket_id);
-            $reservation->save();
+            $isReserved=Reservation::where(['host_id'=>$ticket->host_id,'user_id'=>$user->id])->first();
+            if ($isReserved===null){
+                $reservation=new Reservation();
+                $reservation->user_id=$user->id;
+                $reservation->ticket_id=trim($req->ticket_id);
+                $reservation->save();
+            }
             return response()->json(['message'=>'']);
         }
     }
@@ -66,7 +69,6 @@ class UserController extends Controller{
         $comment->save();
     }
     function updateUser(Request $request){
-        Log::debug($request);
         $user=auth('api')->user();
         if ($request->username!==null){
             $user->username=trim($request->username);
