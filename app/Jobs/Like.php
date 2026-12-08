@@ -24,7 +24,7 @@ class Like implements ShouldQueue
     public function handle(): void{
         $host=Host::with('score')->get();
         foreach ($host as $item) {
-            $item->like=$item->count();
+            $item->like=$item->like->count();
             $item->save();
         }
     }
