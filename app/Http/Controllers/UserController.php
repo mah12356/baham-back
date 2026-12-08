@@ -67,6 +67,8 @@ class UserController extends Controller{
         $comment->host_id=$host->id;
         $comment->message=trim($request->message);
         $comment->save();
+        $comments=Comment::where('host_id',$host->id)->get();
+        return response()->json($comments);
     }
     function updateUser(Request $request){
         $user=auth('api')->user();
